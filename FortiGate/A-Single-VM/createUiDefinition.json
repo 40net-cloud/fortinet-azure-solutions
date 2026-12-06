@@ -393,6 +393,11 @@
                       "description": "[concat('VM PlanID : ',basics('fortiGateImageSKU'))]"
                     },
                     {
+                      "label": "8.0.3",
+                      "value": "8.0.3",
+                      "description": "[concat('VM PlanID : ',basics('fortiGateImageSKU'),'_','80')]"
+                    },
+                    {
                       "label": "8.0.2",
                       "value": "8.0.2",
                       "description": "[concat('VM PlanID : ',basics('fortiGateImageSKU'),'_','80')]"
@@ -408,6 +413,11 @@
                       "description": "[concat('VM PlanID : ',basics('fortiGateImageSKU'),'_','80')]"
                     },
                     {
+                      "label": "7.6.9",
+                      "value": "7.6.9",
+                      "description": "[concat('VM PlanID : ',basics('fortiGateImageSKU'),'_','76')]"
+                    },
+                    {
                       "label": "7.6.8",
                       "value": "7.6.8",
                       "description": "[concat('VM PlanID : ',basics('fortiGateImageSKU'),'_','76')]"
@@ -421,6 +431,11 @@
                       "label": "7.6.6",
                       "value": "7.6.6",
                       "description": "[concat('VM PlanID : ',basics('fortiGateImageSKU'),'_','76')]"
+                    },
+                    {
+                      "label": "7.4.14",
+                      "value": "7.4.14",
+                      "description": "[concat('VM PlanID : ',basics('fortiGateImageSKU'),'_','74')]"
                     },
                     {
                       "label": "7.4.13",
@@ -689,6 +704,11 @@
                       "description": "[concat('VM PlanID : ',basics('fortiGateImageSKU'))]"
                     },
                     {
+                      "label": "8.0.3",
+                      "value": "8.0.3",
+                      "description": "[concat('VM PlanID : ',basics('fortiGateImageSKU'),'_','80')]"
+                    },
+                    {
                       "label": "8.0.2",
                       "value": "8.0.2",
                       "description": "[concat('VM PlanID : ',basics('fortiGateImageSKU'),'_','80')]"
@@ -704,6 +724,11 @@
                       "description": "[concat('VM PlanID : ',basics('fortiGateImageSKU'),'_','80')]"
                     },
                     {
+                      "label": "7.6.9",
+                      "value": "7.6.9",
+                      "description": "[concat('VM PlanID : ',basics('fortiGateImageSKU'),'_','76')]"
+                    },
+                    {
                       "label": "7.6.8",
                       "value": "7.6.8",
                       "description": "[concat('VM PlanID : ',basics('fortiGateImageSKU'),'_','76')]"
@@ -717,6 +742,11 @@
                       "label": "7.6.6",
                       "value": "7.6.6",
                       "description": "[concat('VM PlanID : ',basics('fortiGateImageSKU'),'_','76')]"
+                    },
+                    {
+                      "label": "7.4.14",
+                      "value": "7.4.14",
+                      "description": "[concat('VM PlanID : ',basics('fortiGateImageSKU'),'_','74')]"
                     },
                     {
                       "label": "7.4.13",
