@@ -108,6 +108,19 @@ BeforeAll {
         'x64_g2' { $params['fortiGateInstanceArchitecture'] = 'x64_g2' }
         'arm64'  { $params['fortiGateInstanceArchitecture'] = 'arm64'  }
     }
+
+    # Marketplace image coordinates — mirrors the template's imagePublisher /
+    # imageOffer / fortiGateImageSKU variables (default SKU parameters) so the
+    # terms can be accepted before deployment (Azure rejects otherwise-valid
+    # deployments with MarketplacePurchaseEligibilityFailed if the plan hasn't
+    # been accepted).
+    $imagePublisher   = "fortinet"
+    $imageOffer       = "fortinet_fortigate-vm_v5"
+    $fortiGateImageSKU = switch ($scenario) {
+        'x64'    { 'fortinet_fg-vm' }
+        'x64_g2' { 'fortinet_fg-vm_g2' }
+        'arm64'  { 'fortinet_fg-vm_arm64' }
+    }
 }
 
 AfterAll {
@@ -246,6 +259,15 @@ Describe "FGT Active-Active ELB-ILB Legacy - $scenario" {
                 -TemplateParameterObject $params
             Write-Host ($result | Format-Table -Wrap -AutoSize | Out-String)
             $result.Count | Should -Not -BeGreaterThan 0
+        }
+
+        It 'Accepts the FortiGate marketplace image terms' {
+            $terms = Get-AzMarketplaceTerms -Publisher $imagePublisher -Product $imageOffer -Name $fortiGateImageSKU -OfferType 'virtualmachine'
+            if (-not $terms.Accepted) {
+                Set-AzMarketplaceTerms -Publisher $imagePublisher -Product $imageOffer -Name $fortiGateImageSKU -Accept
+                $terms = Get-AzMarketplaceTerms -Publisher $imagePublisher -Product $imageOffer -Name $fortiGateImageSKU -OfferType 'virtualmachine'
+            }
+            $terms.Accepted | Should -Be $true
         }
 
         It 'ARM template deploys successfully' {
