@@ -106,23 +106,36 @@
       "type": "string",
       "defaultValue": "Standard_F2s_v2",
       "allowedValues": [
-        "Standard_F2s",
-        "Standard_F4s",
-        "Standard_F8s",
-        "Standard_F16s",
+        "Standard_F2s_v2",
+        "Standard_F1",
         "Standard_F2",
         "Standard_F4",
         "Standard_F8",
         "Standard_F16",
-        "Standard_F2s_v2",
+        "Standard_F1s",
+        "Standard_F2s",
+        "Standard_F4s",
+        "Standard_F8s",
+        "Standard_F16s",
         "Standard_F4s_v2",
         "Standard_F8s_v2",
         "Standard_F16s_v2",
         "Standard_F32s_v2",
+        "Standard_D1_v2",
+        "Standard_D2_v2",
+        "Standard_D3_v2",
+        "Standard_D4_v2",
+        "Standard_D5_v2",
+        "Standard_DS1_v2",
         "Standard_DS2_v2",
         "Standard_DS3_v2",
         "Standard_DS4_v2",
         "Standard_DS5_v2",
+        "Standard_D2_v3",
+        "Standard_D4_v3",
+        "Standard_D8_v3",
+        "Standard_D16_v3",
+        "Standard_D32_v3",
         "Standard_D2s_v3",
         "Standard_D4s_v3",
         "Standard_D8s_v3",
@@ -155,6 +168,8 @@
         "Standard_D32_v5",
         "Standard_D2s_v5",
         "Standard_D4s_v5",
+        "Standard_D4ls_v5",
+        "Standard_D4lds_v5",
         "Standard_D8s_v5",
         "Standard_D16s_v5",
         "Standard_D32s_v5",
@@ -383,6 +398,10 @@
     }
   },
   "variables": {
+    "LegacyNVA": {
+      "LegacyVMNVA": "Use legacy MLX ConnectX NIC"
+    },
+    "LegacyVMNVATag": "[variables('LegacyNVA')]",
     "imagePublisher": "fortinet",
     "imageOffer": "fortinet_fortiweb-vm_v5",
     "availabilitySetName": "[concat(parameters('fortiWebNamePrefix'),'-availabilityset')]",
@@ -961,7 +980,7 @@
     {
       "type": "Microsoft.Compute/virtualMachines",
       "apiVersion": "2025-04-01",
-      "tags": "[ if(contains(parameters('tagsByResource'), 'Microsoft.Compute/virtualMachines'), union(parameters('fortinetTags'),parameters('tagsByResource')['Microsoft.Compute/virtualMachines']), parameters('fortinetTags')) ]",
+      "tags": "[ if(contains(parameters('tagsByResource'), 'Microsoft.Compute/virtualMachines'), union(variables('LegacyVMNVATag'),parameters('fortinetTags'),parameters('tagsByResource')['Microsoft.Compute/virtualMachines']), union(variables('LegacyVMNVATag'),parameters('fortinetTags'))) ]",
       "name": "[variables('fwbAVmName')]",
       "location": "[parameters('location')]",
       "identity": {
@@ -1033,9 +1052,7 @@
       "type": "Microsoft.Compute/virtualMachines",
       "apiVersion": "2025-04-01",
       "name": "[variables('fwbBVmName')]",
-      "tags": {
-        "provider": "[toUpper(parameters('fortinetTags').provider)]"
-      },
+      "tags": "[ if(contains(parameters('tagsByResource'), 'Microsoft.Compute/virtualMachines'), union(variables('LegacyVMNVATag'),parameters('fortinetTags'),parameters('tagsByResource')['Microsoft.Compute/virtualMachines']), union(variables('LegacyVMNVATag'),parameters('fortinetTags'))) ]",
       "location": "[parameters('location')]",
       "identity": {
         "type": "SystemAssigned"

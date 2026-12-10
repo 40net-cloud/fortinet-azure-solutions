@@ -79,26 +79,36 @@
       "type": "string",
       "defaultValue": "Standard_F2s_v2",
       "allowedValues": [
-        "Standard_F1s",
-        "Standard_F2s",
-        "Standard_F4s",
-        "Standard_F8s",
-        "Standard_F16s",
+        "Standard_F2s_v2",
         "Standard_F1",
         "Standard_F2",
         "Standard_F4",
         "Standard_F8",
         "Standard_F16",
-        "Standard_F2s_v2",
+        "Standard_F1s",
+        "Standard_F2s",
+        "Standard_F4s",
+        "Standard_F8s",
+        "Standard_F16s",
         "Standard_F4s_v2",
         "Standard_F8s_v2",
         "Standard_F16s_v2",
         "Standard_F32s_v2",
+        "Standard_D1_v2",
+        "Standard_D2_v2",
+        "Standard_D3_v2",
+        "Standard_D4_v2",
+        "Standard_D5_v2",
         "Standard_DS1_v2",
         "Standard_DS2_v2",
         "Standard_DS3_v2",
         "Standard_DS4_v2",
         "Standard_DS5_v2",
+        "Standard_D2_v3",
+        "Standard_D4_v3",
+        "Standard_D8_v3",
+        "Standard_D16_v3",
+        "Standard_D32_v3",
         "Standard_D2s_v3",
         "Standard_D4s_v3",
         "Standard_D8s_v3",
@@ -131,6 +141,8 @@
         "Standard_D32_v5",
         "Standard_D2s_v5",
         "Standard_D4s_v5",
+        "Standard_D4ls_v5",
+        "Standard_D4lds_v5",
         "Standard_D8s_v5",
         "Standard_D16s_v5",
         "Standard_D32s_v5",
@@ -146,7 +158,7 @@
         "Standard_D32ads_v5"
       ],
       "metadata": {
-        "description": "Virtual machine size selection; must be F4 or another instance that supports 4 NICs"
+        "description": "Virtual machine size selection; any supported instance type with 2 vNICs."
       }
     },
     "availabilityOptions": {
@@ -326,11 +338,16 @@
       "type": "object",
       "defaultValue": {
         "publisher": "Fortinet",
+        "template": "FWB-A-Single-VM",
         "provider": "6EB3B02F-50E5-4A3E-8CB8-2E12925831FWBVM"
       }
     }
   },
   "variables": {
+    "LegacyNVA": {
+      "LegacyVMNVA": "Use legacy MLX ConnectX NIC"
+    },
+    "LegacyVMNVATag": "[variables('LegacyNVA')]",
     "imagePublisher": "fortinet",
     "imageOffer": "fortinet_fortiweb-vm_v5",
     "availabilitySetName": "[if(equals(parameters('existingAvailabilitySetName'),''),concat(parameters('fortiWebNamePrefix'),'-AvailabilitySet'),parameters('existingAvailabilitySetName'))]",
@@ -607,7 +624,7 @@
     {
       "type": "Microsoft.Compute/virtualMachines",
       "apiVersion": "2025-04-01",
-      "tags": "[ if(contains(parameters('tagsByResource'), 'Microsoft.Compute/virtualMachines'), union(parameters('fortinetTags'),parameters('tagsByResource')['Microsoft.Compute/virtualMachines']), parameters('fortinetTags')) ]",
+      "tags": "[ if(contains(parameters('tagsByResource'), 'Microsoft.Compute/virtualMachines'), union(variables('LegacyVMNVATag'),parameters('fortinetTags'),parameters('tagsByResource')['Microsoft.Compute/virtualMachines']), union(variables('LegacyVMNVATag'),parameters('fortinetTags'))) ]",
       "name": "[variables('fwbVmName')]",
       "identity": {
         "type": "SystemAssigned"
