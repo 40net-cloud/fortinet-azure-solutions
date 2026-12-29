@@ -3,13 +3,13 @@
     "contentVersion": "1.0.0.0",
     "parameters": {
         "adminUsername": {
-            "value": "## TO BE DEFINED ##"
+            "value": "" // TODO: Fill in parameter value
         },
         "adminPassword": {
-            "value": "## TO BE DEFINED ##"
+            "value": "" // TODO: Fill in parameter value
         },
         "namePrefix": {
-            "value": "## TO BE DEFINED ##"
+            "value": "" // TODO: Fill in parameter value
         },
         "imageSku": {
             "value": "fortinet-fpam"
