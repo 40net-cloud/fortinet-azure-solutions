@@ -1,0 +1,83 @@
+name: Cleanup workflow runs
+
+# Keeps the newest N runs of every workflow, keeps failed runs for N days,
+# and deletes everything else (including each run's artifacts and logs).
+# Manual runs default to a dry run that only lists what would be deleted.
+
+on:
+  schedule:
+    - cron: '30 3 * * 0'   # weekly, Sunday 03:30 UTC
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'List the runs that would be deleted, without deleting them'
+        type: boolean
+        default: true
+      keep_recent:
+        description: 'Always keep this many of the newest runs per workflow'
+        type: number
+        default: 10
+      failed_days:
+        description: 'Keep failed runs created within this many days'
+        type: number
+        default: 180
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+      KEEP_RECENT: ${{ inputs.keep_recent || 10 }}
+      FAILED_DAYS: ${{ inputs.failed_days || 180 }}
+    steps:
+      - name: Delete old workflow runs
+        shell: bash
+        run: |
+          set -euo pipefail
+          CUTOFF=$(date -u -d "-${FAILED_DAYS} days" +%Y-%m-%dT%H:%M:%SZ)
+          echo "Keep the ${KEEP_RECENT} newest runs per workflow and failed runs created after ${CUTOFF}."
+          echo "Dry run: ${DRY_RUN}"
+
+          # Completed runs, newest first: workflow_id, run id, created_at, conclusion, name
+          gh api --paginate "repos/${REPO}/actions/runs?status=completed&per_page=100" \
+            --jq '.workflow_runs[] | [.workflow_id, .id, .created_at, .conclusion, .name] | @tsv' > runs.tsv
+
+          # Prefix each line with its position among the runs of the same workflow
+          awk -F'\t' '{ n[$1]++; print n[$1] "\t" $0 }' runs.tsv > ranked.tsv
+
+          kept=0; deleted=0
+          while IFS=$'\t' read -r rank wf id created conclusion name; do
+            if [ "$rank" -le "$KEEP_RECENT" ]; then
+              kept=$((kept + 1)); continue
+            fi
+            case "$conclusion" in
+              failure|timed_out|startup_failure)
+                if [[ "$created" > "$CUTOFF" ]]; then
+                  kept=$((kept + 1)); continue
+                fi ;;
+            esac
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "would delete run ${id} (${name}, ${conclusion}, ${created})"
+            else
+              gh api -X DELETE "repos/${REPO}/actions/runs/${id}" > /dev/null
+              echo "deleted run ${id} (${name}, ${conclusion}, ${created})"
+            fi
+            deleted=$((deleted + 1))
+          done < ranked.tsv
+
+          total=$(wc -l < runs.tsv | tr -d ' ')
+          {
+            echo "## Workflow run cleanup"
+            echo ""
+            echo "- Dry run: \`${DRY_RUN}\`"
+            echo "- Completed runs seen: ${total}"
+            echo "- Kept: ${kept}"
+            echo "- Deleted${DRY_RUN:+ (or would delete in a dry run)}: ${deleted}"
+          } >> "$GITHUB_STEP_SUMMARY"
